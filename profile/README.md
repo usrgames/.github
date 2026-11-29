@@ -2,9 +2,13 @@
 
 We make games that run in your terminal: drawn in its cells, played with its keys. Every one is free to play. The launcher, the site and the engine are open source; the games' code is not.
 
-**The doors are not open yet.** The arcade is being built here, one part at a time.
+**The doors are open at [usr.games](https://usr.games).** Play a game right in its page, or take the games home with one line:
 
-Two games are moving in: `rustwake(6)` and `breakshot(6)`.
+```
+curl -fsSL https://usr.games/install.sh | sh
+```
+
+Two games so far: [`rustwake(6)`](https://usr.games/rustwake) and [`breakshot(6)`](https://usr.games/breakshot).
 
 | Repository | What it holds |
 |---|---|
