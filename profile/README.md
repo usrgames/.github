@@ -10,6 +10,8 @@ curl -fsSL https://usr.games/install.sh | sh
 
 Two games so far: [`rustwake(6)`](https://usr.games/rustwake) and [`breakshot(6)`](https://usr.games/breakshot).
 
+Talk with us on [Discord](https://discord.gg/uPFDehrccQ).
+
 | Repository | What it holds |
 |---|---|
 | [usr.games](https://github.com/usrgames/usr.games) | The site: the front page, the devlog, the notices. |
