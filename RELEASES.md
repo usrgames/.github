@@ -105,7 +105,9 @@ And the repository needs:
 - **A `version`.** The program's main package declares `var version = "dev"`, and `NAME --version` prints it. The build sets it to the tag.
 - **A `LICENSE`** at the root of the module, and a `NOTICES` if it ships other people's code.
 - **A `release` environment** that lets only a tag `v*` in, asks for a reviewer, and holds the release key as the secret `RELEASE_KEY`.
-- **For a recording, a make target** that writes `NAME.gif` and `NAME.png`, and nothing else, into the folder `MEDIA` names, such as `make media MEDIA=/some/folder`. The GIF plays over and over and is at most 3,000,000 bytes, since the site's front page loads one for each game. The PNG is its first frame. Made twice, they must be the same bytes, which a rehearsal checks, and the target must write nothing into the checkout.
+- **For a recording, a make target** that writes `NAME.gif` and `NAME.png`, and nothing else, into the folder `MEDIA` names, such as `make recording MEDIA=/some/folder`. The GIF plays over and over and is at most 3,000,000 bytes, since the site's front page loads one for each game. The PNG is its first frame. Made twice, they must be the same bytes, which a rehearsal checks, and the target must write nothing into the checkout.
+
+The rest of what a studio repository has, its Makefile and its CI among them, is in [STANDARD.md](STANDARD.md), with the check that holds it.
 
 The inputs:
 
@@ -155,7 +157,7 @@ jobs:
       name: rustwake
       page: true
       man: man/rustwake.6
-      media: media
+      media: recording
       to: usrgames/rustwake.6
       rehearsal: ${{ inputs.rehearsal || false }}
     secrets:

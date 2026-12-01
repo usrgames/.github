@@ -62,7 +62,8 @@ jobs:
       expect: ${{ matrix.expect }}
 
   # The one name the rule on main asks for. A job that is skipped counts as passed there, so this
-  # one always runs and says so itself if the rehearsal did not pass.
+  # one always runs and says so itself if the rehearsal did not pass. It then tests the standard's
+  # check, standard/check.sh, on the fixtures in testdata/standard: see STANDARD.md.
   check:
     if: ${{ always() }}
     needs: [build, publish, retry]
@@ -77,3 +78,14 @@ jobs:
         run: |
           echo "the rehearsal: build $BUILD, publish $PUBLISH, retry $RETRY"
           [ "$BUILD" = success ] && [ "$PUBLISH" = success ] && [ "$RETRY" = success ]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the standard's check is clean by shellcheck
+        run: |
+          command -v shellcheck > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends shellcheck; }
+          shellcheck --version
+          shellcheck -s sh standard/check.sh standard/test.sh
+      # Ubuntu's sh is dash, so the check is tested under a plain POSIX shell.
+      - name: the standard's check holds each rule
+        run: sh standard/test.sh

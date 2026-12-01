@@ -8,9 +8,13 @@ What every usr.games repository shares.
 | `.github/workflows/build.yml`, `.github/workflows/publish.yml` | The two halves of the one workflow every repository releases with: the first builds a release, the second signs and publishes it. [RELEASES.md](RELEASES.md) says what they do and how to call them. |
 | `.github/workflows/retry.yml` | Reruns a run's failed jobs when GitHub found no runner for one of them. [RELEASES.md](RELEASES.md) says how to call it. |
 | `.github/workflows/rerun.yml` | Calls it for this repository's `ci`. |
-| `.github/workflows/ci.yml` | Rehearses both halves, and the rule in `retry.yml`, on every pull request here. |
+| `.github/workflows/ci.yml` | Rehearses both halves, and the rule in `retry.yml`, and tests the standard's check, on every pull request here. |
+| `STANDARD.md` | What every studio repository has, and what a program and a game add. |
+| `standard/check.sh` | Holds a repository to it, by reading its files, from that repository's CI. `STANDARD.md` says how to call it. |
+| `standard/test.sh` | Tests the check: each fixture in `testdata/standard` passes, and each rule broken alone fails. |
 | `testdata/hello` | The small program the rehearsal releases. |
 | `testdata/retry` | The runs the rehearsal of `retry.yml` reads, saved from GitHub's API. |
+| `testdata/standard` | One small repository of each kind that meets the standard: files only, no program. |
 
 The picture at the top of the profile page is `site/card.png` of [usr.games](https://github.com/usrgames/usr.games), loaded from its `main` branch. A test draws it there, so it is not copied here.
 

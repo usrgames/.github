@@ -1,0 +1,38 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      rehearsal:
+        description: "Try the whole release with keys made for the run. Nothing is handed over."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: usrgames/.github/.github/workflows/build.yml@8383ba303422fc225d9b0481f80e104ab32b718e
+    with:
+      name: game
+      page: true
+      man: man/game.6
+      media: recording
+      to: usrgames/game.6
+      rehearsal: ${{ inputs.rehearsal || false }}
+    secrets:
+      HANDOVER_TOKEN: ${{ secrets.HANDOVER_TOKEN }}
+
+  rehearse:
+    if: ${{ inputs.rehearsal }}
+    needs: build
+    uses: usrgames/.github/.github/workflows/publish.yml@8383ba303422fc225d9b0481f80e104ab32b718e
+    permissions:
+      contents: write
+    with:
+      name: game
+      man: man/game.6
+      rehearsal: true
