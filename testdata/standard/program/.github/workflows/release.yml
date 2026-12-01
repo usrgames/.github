@@ -1,0 +1,26 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: usrgames/.github/.github/workflows/build.yml@8383ba303422fc225d9b0481f80e104ab32b718e
+    with:
+      name: program
+      man: man/program.1
+
+  publish:
+    needs: build
+    uses: usrgames/.github/.github/workflows/publish.yml@8383ba303422fc225d9b0481f80e104ab32b718e
+    permissions:
+      contents: write
+    with:
+      name: program
+      man: man/program.1
+    secrets:
+      RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
