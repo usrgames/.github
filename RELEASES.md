@@ -19,7 +19,7 @@ The keys, and how to check a release by hand, are in [KEYS.md](https://github.co
 
 | File | What |
 |---|---|
-| `NAME_OS_ARCH.tar.gz` | The program for one system: `darwin` or `linux`, `arm64` or `amd64`. With it, its `LICENSE` and, where one is named, its manual page as it was written, which `tty1 man` opens. |
+| `NAME_OS_ARCH.tar.gz` | The program for one system: `darwin` or `linux`, `arm64` or `amd64`. With it, its `LICENSE`, its `NOTICES` if there is one, and, where one is named, its manual page as it was written, which `tty1 man` opens. |
 | `NAME.wasm.gz`, `wasm_exec.js` | The program for a web page, and the glue from the Go that built it. Only where asked. |
 | `NAME.6.html` | The manual page as HTML, for the site. Only where asked. |
 | `NAME.gif`, `NAME.png` | The recording the site shows on the game's page: a few seconds that play over and over, and its first frame as a still, for people who ask for less motion. Only where asked. |
