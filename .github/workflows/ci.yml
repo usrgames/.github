@@ -30,8 +30,8 @@ jobs:
   publish:
     needs: build
     uses: ./.github/workflows/publish.yml
-    # The half's last job publishes, so GitHub wants this granted even for a run that stops
-    # before it. Every other job there asks for no more than to read.
+    # Two of the half's jobs ask to write: take, since only a token that may write sees a draft
+    # release, and publish, which publishes it. The rest only read.
     permissions:
       contents: write
     with:
