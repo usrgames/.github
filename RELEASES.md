@@ -85,7 +85,8 @@ jobs:
     needs: build
     if: ${{ !cancelled() && (needs.build.result == 'success' || inputs.again) }}
     uses: usrgames/.github/.github/workflows/publish.yml@COMMIT
-    # The half's last job publishes the release. Every other job there only reads.
+    # Two of the half's jobs ask to write: take, since only a token that may write sees a draft
+    # release, and publish, which publishes it. The rest only read.
     permissions:
       contents: write
     with:
