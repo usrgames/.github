@@ -140,6 +140,8 @@ The last steps of the `check` job in `ci.yml`, after `make check`, since `gofmt 
 
 `COMMIT` is the full commit of this repository that the repository meets, `KIND` its kind, and `NAME` its name, as `sh .standard/standard/check.sh game breakshot`. The check looks for that line in `ci.yml`, so it must name the repository's own kind and name.
 
+**`ref:` is a full commit, never a branch, a tag or a short hash,** and the check fails a `ci.yml` that checks this repository out without one: at `main`, a change here would reach every repository at once, unreviewed by it.
+
 It prints a line for each rule broken, naming the file and the rule, and fails; or it prints nothing and passes. It reads files only, builds and runs nothing, and runs under any POSIX `sh`. By hand, in the repository to check, with a clone of this one beside it:
 
 ```sh

@@ -108,6 +108,54 @@ names "$ci" "make check" "does not run make check"
 names "$ci" "make lint" "does not run make lint"
 names "$ci" "standard/check.sh $kind $name" "does not run sh .standard/standard/check.sh $kind $name"
 
+# The standard checked out at a full commit: at a branch or a tag, a change here would reach the
+# repository before it moved its pin.
+if [ -f "$ci" ]; then
+	bad=$(awk -v q="'" -v f="$ci" '
+		# value LINE: what follows the key, without quotes or a comment.
+		function value(s) {
+			sub(/^[^:]*:[ \t]*/, "", s)
+			sub(/[ \t]+#.*$/, "", s)
+			gsub(/"/, "", s)
+			gsub(q, "", s)
+			sub(/[ \t]+$/, "", s)
+			return s
+		}
+		# ended: a step ended, which may have checked out the standard.
+		function ended() {
+			if (at && ref == "")
+				printf "%s:%d: checks out usrgames/.github with no ref, not at a full commit\n", f, at
+			else if (at && (length(ref) != 40 || ref ~ /[^0-9a-f]/))
+				printf "%s:%d: checks out usrgames/.github at %s, not a full commit\n", f, at, ref
+			at = 0
+			ref = ""
+		}
+		BEGIN { dash = -1 }
+		/^[ \t]*(#.*)?$/ { next }
+		{
+			# A step is a list item and the lines indented under its dash.
+			match($0, /^[ \t]*/)
+			if (dash >= 0 && RLENGTH <= dash) {
+				ended()
+				dash = -1
+			}
+			if (dash < 0 && $0 ~ /^[ \t]*-([ \t]|$)/) dash = RLENGTH
+		}
+		dash >= 0 && /^[ \t]*(-[ \t]+)?repository:/ && tolower(value($0)) == "usrgames/.github" {
+			at = FNR
+			n++
+		}
+		dash >= 0 && /^[ \t]*(-[ \t]+)?ref:/ { ref = value($0) }
+		END {
+			ended()
+			if (!n) printf "%s: does not check out usrgames/.github\n", f
+		}' "$ci")
+	[ -z "$bad" ] || {
+		echo "$bad"
+		broken=1
+	}
+fi
+
 # Every action and every shared workflow, in every workflow file, at a full commit.
 for f in .github/workflows/*.yml .github/workflows/*.yaml; do
 	[ -f "$f" ] || continue
