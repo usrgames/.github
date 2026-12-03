@@ -25,6 +25,8 @@ jobs:
       page: true
       man: man/hello.6
       media: media
+      # One row, so a recording of a row is built, signed and tried as a program's is.
+      rows: hi
       rehearsal: true
 
   publish:
@@ -62,8 +64,9 @@ jobs:
       expect: ${{ matrix.expect }}
 
   # The one name the rule on main asks for. A job that is skipped counts as passed there, so this
-  # one always runs and says so itself if the rehearsal did not pass. It then tests the standard's
-  # check, standard/check.sh, on the fixtures in testdata/standard: see STANDARD.md.
+  # one always runs and says so itself if the rehearsal did not pass. It then reads that the
+  # rehearsed release holds the row's recording, and tests the standard's check, standard/check.sh,
+  # on the fixtures in testdata/standard: see STANDARD.md.
   check:
     if: ${{ always() }}
     needs: [build, publish, retry]
@@ -78,6 +81,17 @@ jobs:
         run: |
           echo "the rehearsal: build $BUILD, publish $PUBLISH, retry $RETRY"
           [ "$BUILD" = success ] && [ "$PUBLISH" = success ] && [ "$RETRY" = success ]
+      # try checked every file the signed manifest names, so a recording it names was signed and tried.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: rehearsed
+      - name: the rehearsed release holds the program's recording and its row's
+        run: |
+          for f in hello.gif hello.png hi.gif hi.png; do
+            jq -e --arg f "$f" 'any(.files[]; .name == $f)' rehearsed/manifest.json > /dev/null || { echo "the manifest does not name $f" >&2; exit 1; }
+          done
+          echo "the manifest names hello.gif, hello.png, hi.gif and hi.png"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
