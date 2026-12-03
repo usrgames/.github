@@ -2,7 +2,7 @@
 
 What every usr.games repository has, so that each one is worked on, checked and released the same way. `standard/check.sh` holds a repository to it, from that repository's own CI, by reading its files. Each section of rules ends with what the check cannot read, which review holds.
 
-It covers arcade, tty1, rustwake, breakshot and the site, and each repository the studio adds. It leaves out glonk, a library with rules of its own, and the texts of the licences, which stay as they are until a lawyer has read them. The template for a new game will be built from this file.
+It covers arcade, tty1, rustwake, breakshot and the site, and each repository the studio adds. It leaves out glonk, a library with rules of its own, and the texts of the licences, which stay as they are until a lawyer has read them. A small game is a package of the one program, merryround, and has no repository of its own; a deeper game's repository follows this file.
 
 Each repository is one kind:
 
@@ -11,7 +11,7 @@ Each repository is one kind:
 | `service` | arcade | Every repository |
 | `site` | usr.games | Every repository, and `shellcheck` in `check` |
 | `program` | tty1 | Every repository, and every program |
-| `game` | breakshot, rustwake | Every repository, every program, and every game |
+| `game` | breakshot, merryround, rustwake | Every repository, every program, and every game |
 
 ## Every repository
 
@@ -97,7 +97,7 @@ The check cannot read the `-version` flag.
 
 ## Every game
 
-breakshot and rustwake, on top of a program's:
+breakshot, merryround and rustwake, on top of a program's:
 
 - **Its manual page is `man/NAME.6`**, with the sections NAME, SYNOPSIS, DESCRIPTION, KEYS, ENVIRONMENT, EXIT STATUS and SEE ALSO in that order, in mdoc (`.Sh`) or in man (`.SH`). Others may come between, as breakshot's RULES does. Its ENVIRONMENT names every variable the game reads.
 - **`make page`** writes `dist/NAME.wasm.gz` and `dist/wasm_exec.js`, as the release does for `page: true`, with the version stamped (`-X main.version=$(VERSION)`), and fails over 20 MB gzipped.
@@ -106,6 +106,8 @@ breakshot and rustwake, on top of a program's:
 - **`terminal.go` and `page_js.go`**, where the game starts in a terminal and in a page.
 - **A release repository, `usrgames/NAME.6`**, public, holding `LICENSE`, the game's `NOTICES`, a README with Install, Report a fault and License sections, and `release.yml` and `rerun.yml`. [RELEASES.md](RELEASES.md#a-program-whose-source-is-private) says what else it needs.
 - **A row in the site's `games.json`.**
+
+**A repository may hold several games,** as merryround does: the manual page, the recording, the page build, the release repository and the row are the repository's, one of each, and `NAME` is the repository's name.
 
 The check cannot read what a target makes when it runs, which variables a game reads, the release repository, or the site's row.
 

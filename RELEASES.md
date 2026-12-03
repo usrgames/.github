@@ -1,6 +1,6 @@
 # Releases
 
-Every usr.games program is released the same way, by one workflow in two halves in this repository: `.github/workflows/build.yml` builds the release, and `.github/workflows/publish.yml` signs and publishes it. A repository calls both when a tag `v*` is pushed. This page says what it does, what a repository adds to use it, what a release holds, how to rehearse, and how a run is rerun when GitHub found no runner for one of its jobs.
+Every usr.games program is released the same way, by one workflow in two halves in this repository: `.github/workflows/build.yml` builds the release, and `.github/workflows/publish.yml` signs and publishes it. A repository calls both when a tag `v*` is pushed. This page says what it does, what a repository adds to use it, how a new release repository is made, what a release holds, how to rehearse, and how a run is rerun when GitHub found no runner for one of its jobs.
 
 ## What happens on a tag
 
@@ -220,6 +220,61 @@ The release repository needs:
 - **Issues on**, for players.
 
 To hand a version over again, after a take or a try that failed or a release that was not approved: delete its draft release and its tag in the release repository, which is safe since nothing is signed yet, then run the release again in the private repository. A run in the release repository that failed after take can be re-run there as it is.
+
+### A new release repository
+
+How a new private program's two repositories are made, as merryround's were on 2026-12-02, with `breakshot.6` as the model. `NAME` is the program's name. An owner of the organization runs every step but the second. Secrets go in by name, from the clipboard.
+
+1. **Make both repositories.** The release repository's description ends with what the game is.
+
+   ```sh
+   gh repo create usrgames/NAME --private
+   gh repo create usrgames/NAME.6 --public --disable-wiki \
+     --description "The releases of NAME, WHAT IT IS" \
+     --homepage https://usr.games/NAME
+   gh repo edit usrgames/NAME.6 --enable-projects=false
+   ```
+
+2. **Push each one's first commit, before any rule.** The private repository's is its `LICENSE`, `README.md` and `.gitignore`. The release repository's is its `README.md`, `LICENSE`, `NOTICES`, `.github/workflows/release.yml` and `.github/workflows/rerun.yml`, copied from an existing release repository with the name changed.
+
+3. **The private repository's runner and merge settings.** `RUNNER` is the company runner's label, as the other private repositories have it. A private repository on GitHub Free gets no rule and no environment.
+
+   ```sh
+   gh variable set CI_RUNNER --body RUNNER -R usrgames/NAME
+   gh repo edit usrgames/NAME --enable-wiki=false --enable-merge-commit=false \
+     --enable-squash-merge=false --enable-rebase-merge --delete-branch-on-merge
+   ```
+
+4. **The release repository's two rules, copied from `breakshot.6`.** "main": no deletion, no force push, linear history, a pull request merged by rebase or squash, no bypass. "release tags": tags `v*`, no deletion, no update, bypassed by the repository's admins. The two numbers are `breakshot.6`'s rules, as `gh api repos/usrgames/breakshot.6/rulesets` lists them. If the copy is refused, the repository's settings make the same two by hand.
+
+   ```sh
+   gh api repos/usrgames/breakshot.6/rulesets/28108341 \
+     --jq '{name,target,enforcement,conditions,rules,bypass_actors}' |
+     gh api -X POST repos/usrgames/NAME.6/rulesets --input -
+   gh api repos/usrgames/breakshot.6/rulesets/28108342 \
+     --jq '{name,target,enforcement,conditions,rules,bypass_actors}' |
+     gh api -X POST repos/usrgames/NAME.6/rulesets --input -
+   ```
+
+5. **The release repository's `release` environment:** whoever runs this is its reviewer, and only a tag `v*` is let in. Then the release key, as `RELEASE_KEY`. It has several lines, so it goes in from the clipboard, not typed at a prompt.
+
+   ```sh
+   gh api -X PUT repos/usrgames/NAME.6/environments/release --input - <<EOF
+   {"reviewers": [{"type": "User", "id": $(gh api user --jq .id)}],
+    "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+   EOF
+   gh api -X POST repos/usrgames/NAME.6/environments/release/deployment-branch-policies \
+     -f name='v*' -f type=tag
+   pbpaste | gh secret set RELEASE_KEY --env release -R usrgames/NAME.6
+   ```
+
+6. **The hand-over token, in two halves.** First, in the token's settings, add `NAME.6` to its repositories. Then, with the token on the clipboard:
+
+   ```sh
+   pbpaste | gh secret set HANDOVER_TOKEN -R usrgames/NAME
+   ```
+
+   Without the first half the hand-over fails with HTTP 403, as breakshot's first and merryround's did. Nothing is made in the release repository before the 403, so once the token reaches it, a re-run of the failed job starts clean: `gh run rerun RUN --failed -R usrgames/NAME`.
 
 ### What a closed program still shows
 
