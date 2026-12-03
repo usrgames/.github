@@ -6,7 +6,8 @@ check:
 	go vet ./...
 	@echo "All checks passed!"
 
-# The recording, as a game makes it for the site: hello.gif and hello.png in the folder MEDIA names.
+# The recording, as a game makes it for the site: hello.gif and hello.png, and its row hi.gif and
+# hi.png, in the folder MEDIA names.
 MEDIA ?= dist/media
 media:
 	go run ./cmd/media -out $(MEDIA)

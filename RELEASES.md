@@ -23,6 +23,7 @@ The keys, and how to check a release by hand, are in [KEYS.md](https://github.co
 | `NAME.wasm.gz`, `wasm_exec.js` | The program for a web page, and the glue from the Go that built it. Only where asked. |
 | `NAME.6.html` | The manual page as HTML, for the site. Only where asked. |
 | `NAME.gif`, `NAME.png` | The recording the site shows on the game's page: a few seconds that play over and over, and its first frame as a still, for people who ask for less motion. Only where asked. |
+| `ROW.gif`, `ROW.png` | For a program that holds several games, the same for each of its rows, which the site shows on that row's page. Only where asked. |
 | `manifest.json` | Every file above, with its size and SHA-256. |
 | `manifest.json.sig` | The signature of the manifest. |
 
@@ -107,6 +108,7 @@ And the repository needs:
 - **A `LICENSE`** at the root of the module, and a `NOTICES` if it ships other people's code.
 - **A `release` environment** that lets only a tag `v*` in, asks for a reviewer, and holds the release key as the secret `RELEASE_KEY`.
 - **For a recording, a make target** that writes `NAME.gif` and `NAME.png`, and nothing else, into the folder `MEDIA` names, such as `make recording MEDIA=/some/folder`. The GIF plays over and over and is at most 3,000,000 bytes, since the site's front page loads one for each game. The PNG is its first frame. Made twice, they must be the same bytes, which a rehearsal checks, and the target must write nothing into the checkout.
+- **For a program that holds several games, its rows,** each with a recording of its own beside the program's. The input `rows` names them, and the same target then writes `ROW.gif` and `ROW.png` for each as well, held to the same rules, and still nothing else.
 
 The rest of what a studio repository has, its Makefile and its CI among them, is in [STANDARD.md](STANDARD.md), with the check that holds it.
 
@@ -120,7 +122,8 @@ The inputs:
 | `go-version` | build | The Go to build with. | `1.27` |
 | `page` | build | Also build for a web page. | `false` |
 | `man` | both | A manual page: build puts it in each archive and ships it as HTML too, and publish checks each archive holds it. | none |
-| `media` | build | A make target that writes the recording, `NAME.gif` and `NAME.png`, into the folder `MEDIA` names. | none |
+| `media` | build | A make target that writes the recording, `NAME.gif` and `NAME.png`, and each row's, into the folder `MEDIA` names. | none |
+| `rows` | build | The program's rows, separated by spaces: each gets a recording, `ROW.gif` and `ROW.png`, beside the program's. A row's name is lowercase letters and digits, given once, and not the program's own. Needs `media`. | none |
 | `rehearsal` | both | Sign with keys made for the run, and publish nothing. | `false` |
 | `again` | publish | Sign this tag's published release again. The caller skips build. | `false` |
 

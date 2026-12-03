@@ -101,13 +101,13 @@ breakshot, merryround and rustwake, on top of a program's:
 
 - **Its manual page is `man/NAME.6`**, with the sections NAME, SYNOPSIS, DESCRIPTION, KEYS, ENVIRONMENT, EXIT STATUS and SEE ALSO in that order, in mdoc (`.Sh`) or in man (`.SH`). Others may come between, as breakshot's RULES does. Its ENVIRONMENT names every variable the game reads.
 - **`make page`** writes `dist/NAME.wasm.gz` and `dist/wasm_exec.js`, as the release does for `page: true`, with the version stamped (`-X main.version=$(VERSION)`), and fails over 20 MB gzipped.
-- **`make recording`** writes `NAME.gif` and `NAME.png`, and nothing else, into the folder `$(MEDIA)` names, as [RELEASES.md](RELEASES.md#what-a-repository-adds) says, and `release.yml` passes it as `media: recording`. `make media`, where a game has it, makes the README's pictures.
+- **`make recording`** writes `NAME.gif` and `NAME.png`, and each row's where `release.yml` names rows (below), and nothing else, into the folder `$(MEDIA)` names, as [RELEASES.md](RELEASES.md#what-a-repository-adds) says, and `release.yml` passes it as `media: recording`. `make media`, where a game has it, makes the README's pictures.
 - **`make run`** plays the game.
 - **`terminal.go` and `page_js.go`**, where the game starts in a terminal and in a page.
 - **A release repository, `usrgames/NAME.6`**, public, holding `LICENSE`, the game's `NOTICES`, a README with Install, Report a fault and License sections, and `release.yml` and `rerun.yml`. [RELEASES.md](RELEASES.md#a-program-whose-source-is-private) says what else it needs.
 - **A row in the site's `games.json`.**
 
-**A repository may hold several games,** as merryround does: the manual page, the recording, the page build, the release repository and the row are the repository's, one of each, and `NAME` is the repository's name.
+**A repository may hold several games,** as merryround does: the manual page, the recording, the page build and the release repository are the repository's, one of each, and `NAME` is the repository's name. Its games' rows may each carry a recording of their own, `ROW.gif` and `ROW.png`, which `release.yml` asks for with `rows:`, as [RELEASES.md](RELEASES.md#what-a-repository-adds) says.
 
 The check cannot read what a target makes when it runs, which variables a game reads, the release repository, or the site's row.
 
