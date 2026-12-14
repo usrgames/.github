@@ -8,7 +8,7 @@ We make games that run in your terminal: drawn in its cells, played with its key
 curl -fsSL https://usr.games/install.sh | sh
 ```
 
-Eight so far: [`barrage(6)`](https://usr.games/barrage), [`breakshot(6)`](https://usr.games/breakshot), [`ladder(6)`](https://usr.games/ladder), [`putt(6)`](https://usr.games/putt), [`ringroll(6)`](https://usr.games/ringroll), [`round(6)`](https://usr.games/round), [`rustwake(6)`](https://usr.games/rustwake) and [`typebar(6)`](https://usr.games/typebar).
+The games are at [usr.games](https://usr.games).
 
 Talk with us on [Discord](https://discord.gg/uPFDehrccQ).
 
