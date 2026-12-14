@@ -107,9 +107,9 @@ breakshot, merryround and rustwake, on top of a program's:
 - **A release repository, `usrgames/NAME.6`**, public, holding `LICENSE`, the game's `NOTICES`, a README with Install, Report a fault and License sections, and `release.yml` and `rerun.yml`. [RELEASES.md](RELEASES.md#a-program-whose-source-is-private) says what else it needs.
 - **A row in the site's `games.json`.**
 
-**A repository may hold several games,** as merryround does: the manual page, the recording, the page build and the release repository are the repository's, one of each, and `NAME` is the repository's name. Its games' rows may each carry a recording of their own, `ROW.gif` and `ROW.png`, which `release.yml` asks for with `rows:`, as [RELEASES.md](RELEASES.md#what-a-repository-adds) says.
+**A repository may hold several games,** as merryround does: the manual page, the recording, the page build and the release repository are the repository's, one of each, and `NAME` is the repository's name. **It lists its games in `registered.json`**, at its root, written by its `make manifest` and held by its `registered_test.go`, so that adding a game is an edit in that one repository and every other list is made from this one. Every game there has sealed rules, recorded runs and a how-to, and every row a recording too, `ROW.gif` and `ROW.png`, which `release.yml` asks for with `rows:`, as [RELEASES.md](RELEASES.md#what-a-repository-adds) says.
 
-The check cannot read what a target makes when it runs, which variables a game reads, the release repository, or the site's row.
+The check cannot read what a target makes when it runs, which variables a game reads, the release repository, or the site's row. Of `registered.json` it reads only that `registered_test.go` is beside it: what the list holds is that test's, in `make check`.
 
 ## Left free on purpose
 

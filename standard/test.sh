@@ -221,6 +221,16 @@ breaks game "$REL" "$REL: does not pass media: recording" sed '/media: recording
 breaks game .gitignore '.gitignore: no line "/dist"' sed '/^\/dist$/d'
 keeps game .gitignore sed 's/^\/dist$/\/dist\//'
 
+# A repository of several games: registered.json asks for registered_test.go beside it. The game
+# fixture has neither, as breakshot and rustwake, and passes above.
+MANIFEST='{"schema":1,"program":"game","games":[]}'
+breaks game registered.json "registered_test.go: missing" put "$MANIFEST"
+copy game
+edit registered.json put "$MANIFEST"
+edit registered_test.go put "package main"
+run game game "$repo"
+{ [ "$status" -eq 0 ] && [ -z "$out" ]; } || report "game: registered.json with registered_test.go: wanted a pass"
+
 if [ "$failed" -gt 0 ]; then
 	echo "$failed of $ran cases failed"
 	exit 1
