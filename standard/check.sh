@@ -240,6 +240,10 @@ case $kind in game)
 	has page_js.go
 	finds "$rel" '^[[:space:]]*media:[[:space:]]*recording([[:space:]]|$)' "does not pass media: recording"
 	[ ! -f .gitignore ] || grep -qxE '/dist/?' .gitignore || fail .gitignore 'no line "/dist"'
+
+	# A repository of several games lists them in registered.json, and its own Go test holds what
+	# the list says. This reads only that the test is there.
+	[ ! -f registered.json ] || has registered_test.go
 	;;
 esac
 
