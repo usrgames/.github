@@ -1,0 +1,14 @@
+repo breakshot PRIVATE false false false true true false false true true
+repo breakshot.6 PUBLIC false false false false true true true true false
+repo tty1 PUBLIC false false false true true false false true true
+repo howfar PRIVATE false false false true true false false true true
+var howfar CI_RUNNER
+secret howfar HANDOVER_TOKEN
+repo howfar.6 PUBLIC false false false false true true true true false
+rule howfar.6 main
+rule howfar.6 release tags
+env howfar.6 true
+policy howfar.6 v*
+envsecret howfar.6 RELEASE_KEY
+repo glint PRIVATE false true true true true false false true true
+var glint CI_RUNNER

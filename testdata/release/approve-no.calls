@@ -1,0 +1,9 @@
+gh repo list usrgames --no-archived --limit 1000 --json name --jq .[].name
+gh api repos/usrgames/breakshot/actions/runs?status=waiting --jq .workflow_runs[] | "\(.id) \(.head_branch)"
+gh api repos/usrgames/breakshot.6/actions/runs?status=waiting --jq .workflow_runs[] | "\(.id) \(.head_branch)"
+gh api repos/usrgames/tty1/actions/runs?status=waiting --jq .workflow_runs[] | "\(.id) \(.head_branch)"
+gh api repos/usrgames/tty1/actions/runs/502/pending_deployments --jq .[] | select(.environment.name == "release" and .current_user_can_approve) | .environment.id
+gh api repos/usrgames/howfar.6/actions/runs?status=waiting --jq .workflow_runs[] | "\(.id) \(.head_branch)"
+gh api repos/usrgames/howfar.6/actions/runs/501/pending_deployments --jq .[] | select(.environment.name == "release" and .current_user_can_approve) | .environment.id
+gh api repos/usrgames/putt.6/actions/runs?status=waiting --jq .workflow_runs[] | "\(.id) \(.head_branch)"
+gh api repos/usrgames/putt.6/actions/runs/503/pending_deployments --jq .[] | select(.environment.name == "release" and .current_user_can_approve) | .environment.id

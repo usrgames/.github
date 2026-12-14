@@ -1,0 +1,43 @@
+gh repo list usrgames --limit 1000 --json name,visibility,isArchived,isEmpty,hasWikiEnabled,hasProjectsEnabled,hasIssuesEnabled,mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed,deleteBranchOnMerge --jq .[] | "\(.name) \(.visibility) \(.isArchived) \(.isEmpty) \(.hasWikiEnabled) \(.hasProjectsEnabled) \(.hasIssuesEnabled) \(.mergeCommitAllowed) \(.squashMergeAllowed) \(.rebaseMergeAllowed) \(.deleteBranchOnMerge)"
+gh repo create usrgames/howfar --private
+gh repo edit usrgames/howfar --enable-wiki=false --enable-merge-commit=false --enable-squash-merge=false --enable-rebase-merge --delete-branch-on-merge
+gh variable list -R usrgames/howfar --json name --jq .[].name
+gh variable get CI_RUNNER -R usrgames/breakshot
+gh variable set CI_RUNNER --body runner-label -R usrgames/howfar
+gh secret list -R usrgames/howfar --json name --jq .[].name
+gh secret set HANDOVER_TOKEN -R usrgames/howfar
+< github_pat_not-a-real-token
+< (no newline at the end)
+gh repo create usrgames/howfar.6 --public --description The releases of howfar, a game for the test --homepage https://usr.games/howfar
+gh repo edit usrgames/howfar.6 --enable-issues --enable-wiki=false --enable-projects=false
+gh api repos/usrgames/howfar.6/environments --jq .environments[] | select(.name == "release") | any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0) and .deployment_branch_policy.custom_branch_policies == true
+gh api user --jq .id
+gh api -X PUT repos/usrgames/howfar.6/environments/release --input -
+< {"reviewers": [{"type": "User", "id": 1001}], "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+gh api repos/usrgames/howfar.6/environments/release/deployment-branch-policies --jq .branch_policies[] | select(.type == "tag") | .name
+gh api -X POST repos/usrgames/howfar.6/environments/release/deployment-branch-policies -f name=v* -f type=tag
+gh secret list --env release -R usrgames/howfar.6 --json name --jq .[].name
+gh secret set RELEASE_KEY --env release -R usrgames/howfar.6
+< -----BEGIN OPENSSH PRIVATE KEY-----
+< not-a-real-key
+< -----END OPENSSH PRIVATE KEY-----
+gh repo create usrgames/putt --private
+gh repo edit usrgames/putt --enable-wiki=false --enable-merge-commit=false --enable-squash-merge=false --enable-rebase-merge --delete-branch-on-merge
+gh variable list -R usrgames/putt --json name --jq .[].name
+gh variable set CI_RUNNER --body runner-label -R usrgames/putt
+gh secret list -R usrgames/putt --json name --jq .[].name
+gh secret set HANDOVER_TOKEN -R usrgames/putt
+< github_pat_not-a-real-token
+< (no newline at the end)
+gh repo create usrgames/putt.6 --public --description The releases of putt, another game for the test --homepage https://usr.games/putt
+gh repo edit usrgames/putt.6 --enable-issues --enable-wiki=false --enable-projects=false
+gh api repos/usrgames/putt.6/environments --jq .environments[] | select(.name == "release") | any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0) and .deployment_branch_policy.custom_branch_policies == true
+gh api -X PUT repos/usrgames/putt.6/environments/release --input -
+< {"reviewers": [{"type": "User", "id": 1001}], "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+gh api repos/usrgames/putt.6/environments/release/deployment-branch-policies --jq .branch_policies[] | select(.type == "tag") | .name
+gh api -X POST repos/usrgames/putt.6/environments/release/deployment-branch-policies -f name=v* -f type=tag
+gh secret list --env release -R usrgames/putt.6 --json name --jq .[].name
+gh secret set RELEASE_KEY --env release -R usrgames/putt.6
+< -----BEGIN OPENSSH PRIVATE KEY-----
+< not-a-real-key
+< -----END OPENSSH PRIVATE KEY-----

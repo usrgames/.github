@@ -1,0 +1,8 @@
+repo breakshot PRIVATE false false false true true false false true true
+repo breakshot.6 PUBLIC false false false false true true true true false
+repo tty1 PUBLIC false false false true true false false true true
+repo howfar PRIVATE false false false true true false false true true
+var howfar CI_RUNNER
+secret howfar HANDOVER_TOKEN
+repo howfar.6 PUBLIC false false false false true true true true false
+env howfar.6 false

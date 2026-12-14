@@ -1,0 +1,21 @@
+repo breakshot PRIVATE false false false true true false false true true
+repo breakshot.6 PUBLIC false false false false true true true true false
+repo tty1 PUBLIC false false false true true false false true true
+repo howfar PRIVATE false false false true true false false true true
+var howfar CI_RUNNER
+secret howfar HANDOVER_TOKEN
+repo howfar.6 PUBLIC false false false false true true true true false
+rule howfar.6 main
+rule howfar.6 release tags
+env howfar.6 true
+policy howfar.6 v*
+envsecret howfar.6 RELEASE_KEY
+repo putt PRIVATE false false false true true false false true true
+var putt CI_RUNNER
+secret putt HANDOVER_TOKEN
+repo putt.6 PUBLIC false false false false true true true true false
+rule putt.6 main
+rule putt.6 release tags
+env putt.6 true
+policy putt.6 v*
+envsecret putt.6 RELEASE_KEY

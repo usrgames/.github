@@ -1,0 +1,19 @@
+gh repo list usrgames --limit 1000 --json name,visibility,isArchived,isEmpty,hasWikiEnabled,hasProjectsEnabled,hasIssuesEnabled,mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed,deleteBranchOnMerge --jq .[] | "\(.name) \(.visibility) \(.isArchived) \(.isEmpty) \(.hasWikiEnabled) \(.hasProjectsEnabled) \(.hasIssuesEnabled) \(.mergeCommitAllowed) \(.squashMergeAllowed) \(.rebaseMergeAllowed) \(.deleteBranchOnMerge)"
+gh api repos/usrgames/howfar.6/rulesets --jq .[].name
+gh api repos/usrgames/breakshot.6/rulesets/28108341 --jq {name, target, enforcement, conditions, rules, bypass_actors}
+gh api -X POST repos/usrgames/howfar.6/rulesets --input -
+< {"name": "copied"}
+gh api repos/usrgames/breakshot.6/rulesets/28108342 --jq {name, target, enforcement, conditions, rules, bypass_actors}
+gh api -X POST repos/usrgames/howfar.6/rulesets --input -
+< {"name": "copied"}
+gh api repos/usrgames/howfar.6/environments --jq .environments[] | select(.name == "release") | any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0) and .deployment_branch_policy.custom_branch_policies == true
+gh api user --jq .id
+gh api -X PUT repos/usrgames/howfar.6/environments/release --input -
+< {"reviewers": [{"type": "User", "id": 1001}], "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+gh api repos/usrgames/howfar.6/environments/release/deployment-branch-policies --jq .branch_policies[] | select(.type == "tag") | .name
+gh api -X POST repos/usrgames/howfar.6/environments/release/deployment-branch-policies -f name=v* -f type=tag
+gh secret list --env release -R usrgames/howfar.6 --json name --jq .[].name
+gh secret set RELEASE_KEY --env release -R usrgames/howfar.6
+< -----BEGIN OPENSSH PRIVATE KEY-----
+< not-a-real-key
+< -----END OPENSSH PRIVATE KEY-----

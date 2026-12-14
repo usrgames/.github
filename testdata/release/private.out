@@ -1,0 +1,6 @@
+making: usrgames/glint, private
+making: usrgames/glint: wiki off, merging by rebase alone, a branch deleted once merged
+making: usrgames/glint: the variable CI_RUNNER, as breakshot has it
+making: usrgames/glint: the secret HANDOVER_TOKEN
+Paste the hand-over token, HANDOVER_TOKEN, then press return: 
+yours to do: usrgames/glint: its first commit
