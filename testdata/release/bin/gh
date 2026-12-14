@@ -1,0 +1,52 @@
+#!/bin/sh
+# A stand-in for gh, for release/test.sh. It never calls GitHub. It records each call in $STUB_LOG:
+# a line of its arguments, then a line "< ..." for each line it was given on its standard input,
+# and answers the reads from the facts in $STUB_FACTS, a line each:
+#
+#   repo LINE               a line of the organization's listing, as new.sh asks for it
+#   var|secret REPO NAME    REPO has the variable or the secret NAME
+#   rule REPO NAME          REPO has the rule NAME
+#   env REPO true|false     REPO's release environment, with a reviewer and a rule on what enters
+#   policy REPO NAME        that environment lets the tag NAME in
+#   envsecret REPO NAME     that environment has the secret NAME
+#   waiting REPO RUN TAG    a run of REPO waits, on TAG
+#   pending REPO RUN ENV    that run waits in a release environment, ENV, that the caller reviews
+
+case $* in
+"secret set "* | *" --input -"*)
+	# Its input is read whole before the call is recorded, so a call that pipes into this one is
+	# always recorded first. The `echo .` keeps a final newline, which $( ) would drop.
+	input=$(cat && echo .)
+	input=${input%.}
+	printf 'gh %s\n' "$*" >>"$STUB_LOG"
+	printf '%s' "$input" | awk '{ print "< " $0 }' >>"$STUB_LOG"
+	case $input in *"
+") ;; *) echo "< (no newline at the end)" >>"$STUB_LOG" ;; esac
+	;;
+*) printf 'gh %s\n' "$*" >>"$STUB_LOG" ;;
+esac
+
+# The repository the call names, without the organization.
+repo=$(printf '%s\n' "$*" | sed -n 's|.*usrgames/\([^/ ?]*\).*|\1|p')
+
+# facts KIND [WORD]: the rest of each fact of KIND about this repository, after WORD if given.
+facts() {
+	awk -v k="$1" -v r="$repo" -v w="${2-}" '$1 == k && $2 == r && (w == "" || $3 == w) {
+		sub(/^[^ ]+ [^ ]+ /, ""); if (w != "") sub(/^[^ ]+ /, ""); print }' "$STUB_FACTS"
+}
+
+case $* in
+"repo list usrgames --no-archived "*) awk '$1 == "repo" && $4 == "false" { print $2 }' "$STUB_FACTS" ;;
+"repo list "*) sed -n 's/^repo //p' "$STUB_FACTS" ;;
+"variable list "*) facts var ;;
+"variable get "*) echo runner-label ;;
+"secret list --env "*) facts envsecret ;;
+"secret list "*) facts secret ;;
+"api user "*) echo 1001 ;;
+"api repos/usrgames/breakshot.6/rulesets/"*) echo '{"name": "copied"}' ;;
+"api repos/"*"/rulesets --jq "*) facts rule ;;
+"api repos/"*"/environments --jq "*) facts env ;;
+"api repos/"*"/deployment-branch-policies --jq "*) facts policy ;;
+"api repos/"*"/actions/runs?status=waiting "*) facts waiting ;;
+"api repos/"*"/pending_deployments --jq "*) facts pending "$(printf '%s\n' "$*" | sed -n 's|.*/runs/\([0-9]*\)/.*|\1|p')" ;;
+esac

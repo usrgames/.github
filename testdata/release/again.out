@@ -1,0 +1,6 @@
+
+One step is yours, in the browser, since GitHub has no command for it: add these to the
+hand-over token's repositories, if they are not there yet. Until then a game's hand-over
+fails with HTTP 403.
+  usrgames/howfar.6
+  usrgames/putt.6

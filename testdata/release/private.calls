@@ -1,0 +1,10 @@
+gh repo list usrgames --limit 1000 --json name,visibility,isArchived,isEmpty,hasWikiEnabled,hasProjectsEnabled,hasIssuesEnabled,mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed,deleteBranchOnMerge --jq .[] | "\(.name) \(.visibility) \(.isArchived) \(.isEmpty) \(.hasWikiEnabled) \(.hasProjectsEnabled) \(.hasIssuesEnabled) \(.mergeCommitAllowed) \(.squashMergeAllowed) \(.rebaseMergeAllowed) \(.deleteBranchOnMerge)"
+gh repo create usrgames/glint --private
+gh repo edit usrgames/glint --enable-wiki=false --enable-merge-commit=false --enable-squash-merge=false --enable-rebase-merge --delete-branch-on-merge
+gh variable list -R usrgames/glint --json name --jq .[].name
+gh variable get CI_RUNNER -R usrgames/breakshot
+gh variable set CI_RUNNER --body runner-label -R usrgames/glint
+gh secret list -R usrgames/glint --json name --jq .[].name
+gh secret set HANDOVER_TOKEN -R usrgames/glint
+< github_pat_not-a-real-token
+< (no newline at the end)

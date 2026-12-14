@@ -1,0 +1,13 @@
+repo breakshot PRIVATE false false false true true false false true true
+repo breakshot.6 PUBLIC false false false false true true true true false
+repo tty1 PUBLIC false false false true true false false true true
+repo howfar.6 PUBLIC false false false false true true true true false
+repo putt.6 PUBLIC false false false false true true true true false
+repo oldgame.6 PUBLIC true false false false true true true true false
+waiting howfar.6 501 v0.10.0
+pending howfar.6 501 9001
+waiting tty1 502 v0.8.0
+pending tty1 502 9002
+waiting putt.6 503 v0.10.0
+waiting oldgame.6 504 v0.3.0
+pending oldgame.6 504 9004

@@ -1,0 +1,30 @@
+making: usrgames/howfar, private
+making: usrgames/howfar: wiki off, merging by rebase alone, a branch deleted once merged
+making: usrgames/howfar: the variable CI_RUNNER, as breakshot has it
+making: usrgames/howfar: the secret HANDOVER_TOKEN
+Paste the hand-over token, HANDOVER_TOKEN, then press return: 
+yours to do: usrgames/howfar: its first commit
+making: usrgames/howfar.6, public
+Describe howfar for usrgames/howfar.6, after "The releases of howfar, ": making: usrgames/howfar.6: issues on, wiki and projects off
+yours to do: usrgames/howfar.6: its first commit, then this again for its two rules
+making: usrgames/howfar.6: the release environment, with you as its reviewer
+making: usrgames/howfar.6: the release environment's tag rule v*
+making: usrgames/howfar.6: the release environment's secret RELEASE_KEY
+Paste the release key, RELEASE_KEY, then press return: 
+making: usrgames/putt, private
+making: usrgames/putt: wiki off, merging by rebase alone, a branch deleted once merged
+making: usrgames/putt: the variable CI_RUNNER, as breakshot has it
+making: usrgames/putt: the secret HANDOVER_TOKEN
+yours to do: usrgames/putt: its first commit
+making: usrgames/putt.6, public
+Describe putt for usrgames/putt.6, after "The releases of putt, ": making: usrgames/putt.6: issues on, wiki and projects off
+yours to do: usrgames/putt.6: its first commit, then this again for its two rules
+making: usrgames/putt.6: the release environment, with you as its reviewer
+making: usrgames/putt.6: the release environment's tag rule v*
+making: usrgames/putt.6: the release environment's secret RELEASE_KEY
+
+One step is yours, in the browser, since GitHub has no command for it: add these to the
+hand-over token's repositories, if they are not there yet. Until then a game's hand-over
+fails with HTTP 403.
+  usrgames/howfar.6
+  usrgames/putt.6

@@ -65,8 +65,9 @@ jobs:
 
   # The one name the rule on main asks for. A job that is skipped counts as passed there, so this
   # one always runs and says so itself if the rehearsal did not pass. It then reads that the
-  # rehearsed release holds the row's recording, and tests the standard's check, standard/check.sh,
-  # on the fixtures in testdata/standard: see STANDARD.md.
+  # rehearsed release holds the row's recording, tests the standard's check, standard/check.sh,
+  # on the fixtures in testdata/standard (see STANDARD.md), and tests the release scripts as a dry
+  # run (see RELEASES.md).
   check:
     if: ${{ always() }}
     needs: [build, publish, retry]
@@ -95,11 +96,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: the standard's check is clean by shellcheck
+      - name: the standard's check and the release scripts are clean by shellcheck
         run: |
           command -v shellcheck > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends shellcheck; }
           shellcheck --version
-          shellcheck -s sh standard/check.sh standard/test.sh
-      # Ubuntu's sh is dash, so the check is tested under a plain POSIX shell.
+          shellcheck -s sh standard/check.sh standard/test.sh release/*.sh testdata/release/bin/gh
+      # Ubuntu's sh is dash, so the check and the scripts are tested under a plain POSIX shell.
       - name: the standard's check holds each rule
         run: sh standard/test.sh
+      # A stand-in gh answers them, so nothing here calls GitHub.
+      - name: the release scripts make exactly the calls in testdata/release
+        run: sh release/test.sh

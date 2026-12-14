@@ -1,0 +1,11 @@
+making: usrgames/howfar.6: the rule main, as breakshot.6 has it
+making: usrgames/howfar.6: the rule release tags, as breakshot.6 has it
+making: usrgames/howfar.6: the release environment, with you as its reviewer
+making: usrgames/howfar.6: the release environment's tag rule v*
+making: usrgames/howfar.6: the release environment's secret RELEASE_KEY
+Paste the release key, RELEASE_KEY, then press return: 
+
+One step is yours, in the browser, since GitHub has no command for it: add these to the
+hand-over token's repositories, if they are not there yet. Until then a game's hand-over
+fails with HTTP 403.
+  usrgames/howfar.6

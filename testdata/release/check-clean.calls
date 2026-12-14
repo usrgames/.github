@@ -1,0 +1,9 @@
+gh repo list usrgames --limit 1000 --json name,visibility,isArchived,isEmpty,hasWikiEnabled,hasProjectsEnabled,hasIssuesEnabled,mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed,deleteBranchOnMerge --jq .[] | "\(.name) \(.visibility) \(.isArchived) \(.isEmpty) \(.hasWikiEnabled) \(.hasProjectsEnabled) \(.hasIssuesEnabled) \(.mergeCommitAllowed) \(.squashMergeAllowed) \(.rebaseMergeAllowed) \(.deleteBranchOnMerge)"
+gh api repos/usrgames/howfar.6/rulesets --jq .[].name
+gh api repos/usrgames/howfar.6/environments --jq .environments[] | select(.name == "release") | any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0) and .deployment_branch_policy.custom_branch_policies == true
+gh api repos/usrgames/howfar.6/environments/release/deployment-branch-policies --jq .branch_policies[] | select(.type == "tag") | .name
+gh secret list --env release -R usrgames/howfar.6 --json name --jq .[].name
+gh api repos/usrgames/putt.6/rulesets --jq .[].name
+gh api repos/usrgames/putt.6/environments --jq .environments[] | select(.name == "release") | any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0) and .deployment_branch_policy.custom_branch_policies == true
+gh api repos/usrgames/putt.6/environments/release/deployment-branch-policies --jq .branch_policies[] | select(.type == "tag") | .name
+gh secret list --env release -R usrgames/putt.6 --json name --jq .[].name
