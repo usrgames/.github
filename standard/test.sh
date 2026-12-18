@@ -221,8 +221,9 @@ breaks game "$REL" "$REL: does not pass media: recording" sed '/media: recording
 breaks game .gitignore '.gitignore: no line "/dist"' sed '/^\/dist$/d'
 keeps game .gitignore sed 's/^\/dist$/\/dist\//'
 
-# A repository of several games: registered.json asks for registered_test.go beside it. The game
-# fixture has neither, as breakshot and rustwake, and passes above.
+# A game made from merryround's template, or a repository of several games, lists itself in
+# registered.json, held by registered_test.go beside it. The game fixture has neither, as
+# breakshot and rustwake, and passes above.
 MANIFEST='{"schema":1,"program":"game","games":[]}'
 breaks game registered.json "registered_test.go: missing" put "$MANIFEST"
 copy game
