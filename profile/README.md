@@ -18,7 +18,6 @@ Talk with us on [Discord](https://discord.gg/uPFDehrccQ).
 | [tty1](https://github.com/usrgames/tty1) | The launcher: one command that opens the arcade, installs the games, keeps them current, and starts them. |
 | [rustwake.6](https://github.com/usrgames/rustwake.6) | rustwake's releases, signed, as tty1 installs them. |
 | [breakshot.6](https://github.com/usrgames/breakshot.6) | breakshot's releases, signed, as tty1 installs them. |
-| [merryround.6](https://github.com/usrgames/merryround.6) | merryround's releases, signed, as tty1 installs them. |
 | [glonk](https://github.com/usrgames/glonk) | The engine the games are drawn with, open source, for anyone making terminal games. |
 
 Built on [glonk](https://glonk.dev).
