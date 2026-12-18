@@ -241,8 +241,9 @@ case $kind in game)
 	finds "$rel" '^[[:space:]]*media:[[:space:]]*recording([[:space:]]|$)' "does not pass media: recording"
 	[ ! -f .gitignore ] || grep -qxE '/dist/?' .gitignore || fail .gitignore 'no line "/dist"'
 
-	# A repository of several games lists them in registered.json, and its own Go test holds what
-	# the list says. This reads only that the test is there.
+	# A game made from merryround's template, or a repository of several games, lists itself in
+	# registered.json, and its own Go test, registered_test.go beside it, holds what the list says.
+	# This reads only that the test is there.
 	[ ! -f registered.json ] || has registered_test.go
 	;;
 esac
