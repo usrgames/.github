@@ -2,7 +2,7 @@
 
 What every usr.games repository has, so that each one is worked on, checked and released the same way. `standard/check.sh` holds a repository to it, from that repository's own CI, by reading its files. Each section of rules ends with what the check cannot read, which review holds.
 
-It covers arcade, tty1, rustwake, breakshot and the site, and each repository the studio adds. It leaves out glonk, a library with rules of its own, and the texts of the licences, which stay as they are until a lawyer has read them. A small game is a package of the one program, merryround, and has no repository of its own; a deeper game's repository follows this file.
+It covers arcade, tty1, rustwake, breakshot and the site, and each repository the studio adds. It leaves out glonk, a library with rules of its own, and the texts of the licences, which stay as they are until a lawyer has read them. Each game has a repository of its own, which follows this file. A small game's is made from the template in merryround, the home of the shell the small games share, and the shell is copied into it; merryround's own program plays only the template.
 
 Each repository is one kind:
 
@@ -11,7 +11,7 @@ Each repository is one kind:
 | `service` | arcade | Every repository |
 | `site` | usr.games | Every repository, and `shellcheck` in `check` |
 | `program` | tty1 | Every repository, and every program |
-| `game` | breakshot, merryround, rustwake | Every repository, every program, and every game |
+| `game` | breakshot, merryround, rustwake, and each game made from merryround's template | Every repository, every program, and every game |
 
 ## Every repository
 
@@ -97,7 +97,7 @@ The check cannot read the `-version` flag.
 
 ## Every game
 
-breakshot, merryround and rustwake, on top of a program's:
+breakshot, rustwake and each game made from merryround's template, on top of a program's:
 
 - **Its manual page is `man/NAME.6`**, with the sections NAME, SYNOPSIS, DESCRIPTION, KEYS, ENVIRONMENT, EXIT STATUS and SEE ALSO in that order, in mdoc (`.Sh`) or in man (`.SH`). Others may come between, as breakshot's RULES does. Its ENVIRONMENT names every variable the game reads.
 - **`make page`** writes `dist/NAME.wasm.gz` and `dist/wasm_exec.js`, as the release does for `page: true`, with the version stamped (`-X main.version=$(VERSION)`), and fails over 20 MB gzipped.
@@ -107,7 +107,11 @@ breakshot, merryround and rustwake, on top of a program's:
 - **A release repository, `usrgames/NAME.6`**, public, holding `LICENSE`, the game's `NOTICES`, a README with Install, Report a fault and License sections, and `release.yml` and `rerun.yml`. [RELEASES.md](RELEASES.md#a-program-whose-source-is-private) says what else it needs.
 - **A row in the site's `games.json`.**
 
-**A repository may hold several games,** as merryround does: the manual page, the recording, the page build and the release repository are the repository's, one of each, and `NAME` is the repository's name. **It lists its games in `registered.json`**, at its root, written by its `make manifest` and held by its `registered_test.go`, so that adding a game is an edit in that one repository and every other list is made from this one. Every game there has sealed rules, recorded runs and a how-to, and every row a recording too, `ROW.gif` and `ROW.png`, which `release.yml` asks for with `rows:`, as [RELEASES.md](RELEASES.md#what-a-repository-adds) says.
+merryround meets these too, except a release repository and a row on the site: its program plays only the template, and it makes no more releases.
+
+**A game made from merryround's template lists itself in `registered.json`**, as merryround lists the template: at its root, written by its `make manifest` and held by its `registered_test.go`, so that every other list is made from this one. Every game there has sealed rules, recorded runs and a how-to.
+
+**A repository may hold several games,** though none does now. The manual page, the recording, the page build and the release repository are then the repository's, one of each, and `NAME` is the repository's name. `registered.json` lists every game, so that adding a game is an edit in that one repository, and every row has a recording too, `ROW.gif` and `ROW.png`, which `release.yml` asks for with `rows:`, as [RELEASES.md](RELEASES.md#what-a-repository-adds) says.
 
 The check cannot read what a target makes when it runs, which variables a game reads, the release repository, or the site's row. Of `registered.json` it reads only that `registered_test.go` is beside it: what the list holds is that test's, in `make check`.
 
