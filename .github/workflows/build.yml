@@ -216,11 +216,14 @@ jobs:
             cmp "$RUNNER_TEMP/release/manifest.json" "$RUNNER_TEMP/twice/manifest.json" || { echo "built twice, the release differs" >&2; exit 1; }
             echo "built twice, the release is the same"
           fi
+      # The release is read only by this run's later jobs, so it is kept a day, not the 90 that
+      # filled the organization's artifact storage and stopped every build.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
           path: ${{ runner.temp }}/release/
           if-no-files-found: error
+          retention-days: 1
 
   # A program whose source is private is published from a public repository beside it, where a
   # person approves before the release key signs: a private repository here has no environment
