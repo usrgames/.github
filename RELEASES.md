@@ -28,7 +28,7 @@ The keys, and how to check a release by hand, are in [KEYS.md](https://github.co
 | `NAME_OS_ARCH.tar.gz` | The program for one system: `darwin` or `linux`, `arm64` or `amd64`. With it, its `LICENSE`, its `NOTICES` if there is one, and, where one is named, its manual page as it was written, which `tty1 man` opens. |
 | `NAME.wasm.gz`, `wasm_exec.js` | The program for a web page, and the glue from the Go that built it. Only where asked. |
 | `NAME.6.html` | The manual page as HTML, for the site. Only where asked. |
-| `NAME.gif`, `NAME.png` | The recording the site shows on the game's page: a few seconds that play over and over, and its first frame as a still, for people who ask for less motion. Only where asked. |
+| `NAME.gif`, `NAME.png` | The recording the site shows on the game's page: a few seconds that play over and over, and a still of its first frame, for people who ask for less motion and for `tty1`. Only where asked. |
 | `ROW.gif`, `ROW.png` | For a program that holds several games, the same for each of its rows, which the site shows on that row's page. Only where asked. |
 | `manifest.json` | Every file above, with its size and SHA-256. |
 | `manifest.json.sig` | The signature of the manifest. |
@@ -113,7 +113,7 @@ And the repository needs:
 - **A `version`.** The program's main package declares `var version = "dev"`, and `NAME --version` prints it. The build sets it to the tag.
 - **A `LICENSE`** at the root of the module, and a `NOTICES` if it ships other people's code.
 - **A `release` environment** that lets only a tag `v*` in, asks for a reviewer, and holds the release key as the secret `RELEASE_KEY`.
-- **For a recording, a make target** that writes `NAME.gif` and `NAME.png`, and nothing else, into the folder `MEDIA` names, such as `make recording MEDIA=/some/folder`. The GIF plays over and over and is at most 3,000,000 bytes, since the site's front page loads one for each game. The PNG is its first frame. Made twice, they must be the same bytes, which a rehearsal checks, and the target must write nothing into the checkout.
+- **For a recording, a make target** that writes `NAME.gif` and `NAME.png`, and nothing else, into the folder `MEDIA` names, such as `make recording MEDIA=/some/folder`. The GIF plays over and over and is at most 3,000,000 bytes, since the site's front page loads one for each game. The PNG is its first frame, drawn in finer pixels where the game has them, 1320 by 672 and at most 96 KB, the most `tty1` fetches. Made twice, they must be the same bytes, which a rehearsal checks, and the target must write nothing into the checkout.
 - **For a program that holds several games, its rows,** each with a recording of its own beside the program's. The input `rows` names them, and the same target then writes `ROW.gif` and `ROW.png` for each as well, held to the same rules, and still nothing else.
 
 The rest of what a studio repository has, its Makefile and its CI among them, is in [STANDARD.md](STANDARD.md), with the check that holds it.
