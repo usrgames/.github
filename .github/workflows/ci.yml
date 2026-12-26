@@ -83,6 +83,10 @@ jobs:
         run: |
           echo "the rehearsal: build $BUILD, publish $PUBLISH, retry $RETRY"
           [ "$BUILD" = success ] && [ "$PUBLISH" = success ] && [ "$RETRY" = success ]
+      # First, since a checkout clears away what was downloaded before it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # try checked every file the signed manifest names, so a recording it names was signed and tried.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -94,9 +98,6 @@ jobs:
             jq -e --arg f "$f" 'any(.files[]; .name == $f)' rehearsed/manifest.json > /dev/null || { echo "the manifest does not name $f" >&2; exit 1; }
           done
           echo "the manifest names hello.gif, hello.png, hi.gif and hi.png"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       # The rehearsal's build made the release without its Windows archive as well, and held the
       # rest to the same bytes. This is the other half: a release without one waits for no Windows machine.
       - name: a release has a Windows archive, and a Windows machine to try it, only where asked
