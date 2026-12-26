@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   # The release workflow, both halves, on the small program in testdata/hello: built, signed with
-  # keys made for the run, and tried on each kind of machine, a Windows one included. Nothing is
+  # keys made for the run, and tried on three kinds of machine and on Windows. Nothing is
   # published and the real key is never asked for. See RELEASES.md.
   build:
     uses: ./.github/workflows/build.yml

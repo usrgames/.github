@@ -2,7 +2,7 @@ name: publish
 
 # The second half of releasing a usr.games program. It takes the release build.yml made, in the
 # same run or handed over from a private repository as a draft, holds it to its manifest, signs it with the release key once a person has approved, tries the result
-# on each kind of machine it is built for the way a player would, and only then publishes it. With again, it
+# on the kinds of machine its manifest asks for the way a player would, and only then publishes it. With again, it
 # signs a published release again instead. RELEASES.md says how to call both halves.
 #
 # Every step is written in these two files, so the commit a caller pins is the whole of what runs.
