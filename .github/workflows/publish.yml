@@ -2,7 +2,7 @@ name: publish
 
 # The second half of releasing a usr.games program. It takes the release build.yml made, in the
 # same run or handed over from a private repository as a draft, holds it to its manifest, signs it with the release key once a person has approved, tries the result
-# on three kinds of machine the way a player would, and only then publishes it. With again, it
+# on each kind of machine it is built for the way a player would, and only then publishes it. With again, it
 # signs a published release again instead. RELEASES.md says how to call both halves.
 #
 # Every step is written in these two files, so the commit a caller pins is the whole of what runs.
@@ -44,6 +44,11 @@ env:
   KEYS: https://raw.githubusercontent.com/usrgames/usr.games/main/site/etc
   NAME: ${{ inputs.name }}
   VERSION: ${{ inputs.rehearsal && 'v0.0.0-rehearsal' || github.ref_name }}
+  # The machines that try a release, read from its manifest: these three, and one for each Windows
+  # archive it names. An archive for a Windows this has no machine for stops the release.
+  MACHINES: >-
+    ["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest"]
+    + [.files[] | select(.os == "windows") | {amd64: "windows-latest"}[.arch] // error("no machine here tries windows/" + .arch)]
 
 jobs:
   # The release, from this tag's draft that a private repository handed over, or from this run,
@@ -58,6 +63,7 @@ jobs:
       contents: write
     outputs:
       draft: ${{ steps.draft.outputs.id }}
+      machines: ${{ steps.held.outputs.machines }}
     steps:
       - name: take the draft that was handed over
         id: draft
@@ -82,6 +88,7 @@ jobs:
           name: release
           path: dist
       - name: hold the release to its manifest
+        id: held
         env:
           REHEARSAL: ${{ inputs.rehearsal }}
         run: |
@@ -109,6 +116,8 @@ jobs:
           }
           held dist
           echo "the release is what its manifest says"
+          machines=$(jq -c "$MACHINES" dist/manifest.json)
+          echo "machines=$machines" | tee -a "$GITHUB_OUTPUT"
           if [ "$REHEARSAL" = true ]; then
             # The hold has to be able to say no.
             refused() { # what, then a folder that must be refused
@@ -142,8 +151,11 @@ jobs:
     if: ${{ inputs.again }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      machines: ${{ steps.fetched.outputs.machines }}
     steps:
       - name: fetch the release as published
+        id: fetched
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -158,6 +170,8 @@ jobs:
             exit 1
           fi
           rm dist/manifest.json.sig
+          machines=$(jq -c "$MACHINES" dist/manifest.json)
+          echo "machines=$machines" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
@@ -249,14 +263,15 @@ jobs:
           if-no-files-found: error
 
   # What a player's machine does, on each kind of machine there is a runner for, before anyone
-  # can download the release: check the signature, check every file, unpack, run.
+  # can download the release: check the signature, check every file, unpack, run. The machines are
+  # legs of this one job, a Windows one included, so publish waits for each and none is skipped.
   try:
     if: ${{ !cancelled() && (needs.sign.result == 'success' || needs.sign-rehearsal.result == 'success') }}
-    needs: [sign, sign-rehearsal]
+    needs: [take, fetch, sign, sign-rehearsal]
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        os: ${{ fromJSON(needs.take.outputs.machines || needs.fetch.outputs.machines) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -269,10 +284,14 @@ jobs:
           name: signed
           path: signed
       - name: try the release as a player would
+        # On Windows too, where it is Git's.
+        shell: bash
         env:
           MAN: ${{ inputs.man }}
         run: |
           set -u
+          # On Windows jq ends each line with a carriage return, unless told not to.
+          jq() { command jq -b "$@"; }
           mv signed/manifest.json.sig dist/
           check() { # $1 = a folder holding a release
             local dir="$1" name size sum
@@ -282,7 +301,7 @@ jobs:
             while IFS=$'\t' read -r name size sum; do
               [ -f "$dir/$name" ] || { echo "$name is in the manifest and not in the release" >&2; return 1; }
               [ "$(wc -c < "$dir/$name" | tr -d ' ')" = "$size" ] || { echo "$name is not the size the manifest says" >&2; return 1; }
-              [ "$(shasum -a 256 "$dir/$name" | cut -d' ' -f1)" = "$sum" ] || { echo "$name is not the file the manifest names" >&2; return 1; }
+              [ "$(sha256sum "$dir/$name" | cut -d' ' -f1)" = "$sum" ] || { echo "$name is not the file the manifest names" >&2; return 1; }
             done < <(jq -r '.files[] | [.name, (.size | tostring), .sha256] | @tsv' "$dir/manifest.json")
             # And nothing rides along that the manifest does not name.
             for name in "$dir"/*; do
@@ -308,7 +327,8 @@ jobs:
           spoil bad3 && mv "bad3/$first" bad3/renamed
           refused "a file missing, and one the manifest does not name" bad3
 
-          case "$(uname -s)" in Darwin) os=darwin ;; Linux) os=linux ;; *) echo "no build for $(uname -s)" >&2; exit 1 ;; esac
+          exe=""
+          case "$(uname -s)" in Darwin) os=darwin ;; Linux) os=linux ;; MINGW*) os=windows exe=.exe ;; *) echo "no build for $(uname -s)" >&2; exit 1 ;; esac
           case "$(uname -m)" in arm64 | aarch64) arch=arm64 ;; x86_64 | amd64) arch=amd64 ;; *) echo "no build for $(uname -m)" >&2; exit 1 ;; esac
           archive=$(jq -r --arg os "$os" --arg arch "$arch" '.files[] | select(.os == $os and .arch == $arch) | .name' dist/manifest.json)
           if [ -z "$archive" ]; then echo "the manifest names no archive for $os/$arch" >&2; exit 1; fi
@@ -320,10 +340,24 @@ jobs:
             drwxr-xr-x*) ;;
             *) echo "$archive's own folder is not open to read: $(tar -tvzf "dist/$archive" | head -1)" >&2; exit 1 ;;
           esac
-          said=$("unpacked/$NAME" --version)
+          said=$("unpacked/$NAME$exe" --version)
           case "$said" in
             *"$VERSION"*) echo "$archive runs on $os/$arch and says: $said" ;;
             *) echo "$archive says \"$said\", not $VERSION" >&2; exit 1 ;;
+          esac
+      # Scanners take a Go program for malware now and then, and a player would see it first. Only a
+      # detection stops the release: a scan that could not be made is said and let by. Without
+      # -DisableRemediation the scan skips the file, since GitHub's machine excludes its whole disk.
+      - name: scan the program with Microsoft Defender
+        if: ${{ runner.os == 'Windows' }}
+        shell: bash
+        run: |
+          said=$(timeout 120 "/c/Program Files/Windows Defender/MpCmdRun.exe" -Scan -ScanType 3 -File "$(cygpath -wa "unpacked/$NAME.exe")" -DisableRemediation 2>&1 | tr -d '\r') || true
+          echo "$said"
+          case "$said" in
+            *"found no threats."*) echo "Microsoft Defender finds nothing in $NAME.exe" ;;
+            *" threats."*) echo "Microsoft Defender takes $NAME.exe for $(sed -n 's/^Threat  *: //p' <<< "$said")" >&2; exit 1 ;;
+            *) echo "Microsoft Defender could not scan $NAME.exe: nothing is known from it, and the try goes on" ;;
           esac
 
   # Only once every try has passed. A tag with a hyphen, such as v1.0.0-rc.1, is a pre-release.

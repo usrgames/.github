@@ -41,6 +41,10 @@ on:
         description: "For a program that holds several games: its rows, separated by spaces, each of which gets a recording of its own beside the program's. Each is lowercase letters and digits, named once, and not the program's name. Needs media. Empty for none."
         type: string
         default: ""
+      windows:
+        description: "Also build an archive for Windows on amd64, whose program is NAME.exe. publish.yml then tries it on a Windows machine."
+        type: boolean
+        default: false
       rehearsal:
         description: "Version the release v0.0.0-rehearsal, build it twice to check the two are the same, and hand nothing over."
         type: boolean
@@ -154,6 +158,7 @@ jobs:
           PAGE: ${{ inputs.page }}
           MAN: ${{ inputs.man }}
           MEDIA_TARGET: ${{ inputs.media }}
+          WINDOWS: ${{ inputs.windows }}
           REHEARSAL: ${{ inputs.rehearsal }}
         run: |
           set -u
@@ -162,11 +167,14 @@ jobs:
             tar --sort=name --mtime='1980-01-01 00:00:00Z' --owner=0 --group=0 --numeric-owner -C "$1" -cf - . | gzip -n -9 > "$2"
           }
           build_into() {
-            local out="$1" target os arch stage size f sum rest
+            local out="$1" targets="darwin/arm64 darwin/amd64 linux/arm64 linux/amd64" target os arch exe stage size f sum rest
             mkdir -p "$out"
-            for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64; do
+            if [ "$WINDOWS" = true ]; then targets="$targets windows/amd64"; fi
+            for target in $targets; do
               os=${target%/*}; arch=${target#*/}; stage="$(mktemp -d)"
-              GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$stage/$NAME" "$PKG"
+              # Windows runs a program only by the end of its name.
+              exe=""; if [ "$os" = windows ]; then exe=.exe; fi
+              GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$stage/$NAME$exe" "$PKG"
               cp LICENSE "$stage/"
               if [ -f NOTICES ]; then cp NOTICES "$stage/"; fi
               # The manual page as it was written, for the launcher's `man` to open after an install.
@@ -215,6 +223,12 @@ jobs:
             build_into "$RUNNER_TEMP/twice"
             cmp "$RUNNER_TEMP/release/manifest.json" "$RUNNER_TEMP/twice/manifest.json" || { echo "built twice, the release differs" >&2; exit 1; }
             echo "built twice, the release is the same"
+            if [ "$WINDOWS" = true ]; then
+              WINDOWS=false build_into "$RUNNER_TEMP/without"
+              jq 'del(.files[] | select(.os == "windows"))' "$RUNNER_TEMP/release/manifest.json" | cmp - "$RUNNER_TEMP/without/manifest.json" \
+                || { echo "built without windows, the rest of the release differs" >&2; exit 1; }
+              echo "built without windows, the rest of the release is the same"
+            fi
           fi
       # The release is read only by this run's later jobs, so it is kept a day, not the 90 that
       # filled the organization's artifact storage and stopped every build.

@@ -6,9 +6,9 @@ Every usr.games program is released the same way, by one workflow in two halves 
 
 | Job | What |
 |---|---|
-| build | Runs the repository's `make check`, then, where asked, the make target that writes its recording. Builds an archive for macOS and for Linux, on arm64 and amd64, each holding the program, its `LICENSE`, its `NOTICES` if there is one, and its manual page if one is named. Where asked, builds the program for a web page and renders the manual page to HTML. Writes `manifest.json`. |
+| build | Runs the repository's `make check`, then, where asked, the make target that writes its recording. Builds an archive for macOS and for Linux, on arm64 and amd64, and where asked for Windows on amd64, each holding the program, its `LICENSE`, its `NOTICES` if there is one, and its manual page if one is named. Where asked, builds the program for a web page and renders the manual page to HTML. Writes `manifest.json`. |
 | sign | Waits in the repository's `release` environment for a person to approve. Then signs the manifest with the release key, naming its certificate, and checks its own signature. |
-| try | On Linux amd64, Linux arm64 and macOS, does what a player's machine does: checks the signature, checks every file against the manifest, unpacks the archive, and runs the program with `--version`. |
+| try | On Linux amd64, Linux arm64 and macOS, does what a player's machine does: checks the signature, checks every file against the manifest, unpacks the archive, and runs the program with `--version`. A release with a Windows archive is tried on Windows amd64 too, where Microsoft Defender also scans the program: a detection stops the release, and a scan that could not be made is only said in the log. |
 | publish | Only once every try has passed. A tag with a hyphen, such as `v1.0.0-rc.1`, is published as a pre-release. |
 
 build is the first half, `build.yml`. sign, try and publish are the second, `publish.yml`.
@@ -26,6 +26,7 @@ The keys, and how to check a release by hand, are in [KEYS.md](https://github.co
 | File | What |
 |---|---|
 | `NAME_OS_ARCH.tar.gz` | The program for one system: `darwin` or `linux`, `arm64` or `amd64`. With it, its `LICENSE`, its `NOTICES` if there is one, and, where one is named, its manual page as it was written, which `tty1 man` opens. |
+| `NAME_windows_amd64.tar.gz` | The same for Windows, where the program is `NAME.exe`. Only where asked. |
 | `NAME.wasm.gz`, `wasm_exec.js` | The program for a web page, and the glue from the Go that built it. Only where asked. |
 | `NAME.6.html` | The manual page as HTML, for the site. Only where asked. |
 | `NAME.gif`, `NAME.png` | The recording the site shows on the game's page: a few seconds that play over and over, and a still of its first frame, for people who ask for less motion and for `tty1`. Only where asked. |
@@ -130,6 +131,7 @@ The inputs:
 | `man` | both | A manual page: build puts it in each archive and ships it as HTML too, and publish checks each archive holds it. | none |
 | `media` | build | A make target that writes the recording, `NAME.gif` and `NAME.png`, and each row's, into the folder `MEDIA` names. | none |
 | `rows` | build | The program's rows, separated by spaces: each gets a recording, `ROW.gif` and `ROW.png`, beside the program's. A row's name is lowercase letters and digits, given once, and not the program's own. Needs `media`. | none |
+| `windows` | build | Also build an archive for Windows on amd64. A program turns it on in its own `release.yml`, so moving `COMMIT` alone never adds one. publish has no such input: it tries what the manifest names. | `false` |
 | `rehearsal` | both | Sign with keys made for the run, and publish nothing. | `false` |
 | `again` | publish | Sign this tag's published release again. The caller skips build. | `false` |
 
@@ -217,6 +219,8 @@ jobs:
       RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
 ```
 
+**Before the private repository turns on `windows`,** the `COMMIT` its release repository calls must be one whose `publish.yml` tries a Windows archive. An older one signs and publishes the archive with no try of it.
+
 The private repository needs what any repository does, above, except the `release` environment and the key. It also needs:
 
 - **The secret `HANDOVER_TOKEN`:** a fine-grained token whose owner is `usrgames`, for the release repositories only, that may read and write their contents and their actions. It ends with the release key's certificate and is made again at each renewal, as `KEYS.md` says, then set again in every game by `release/new.sh --secrets` (below).
@@ -267,7 +271,7 @@ Its source stays private, but a program is not a secret. Anyone with a release c
 
 ## Rehearse
 
-A rehearsal runs everything but the real key and the publishing. It makes a root, a release key and a certificate inside the run, good for an hour, signs with those, and tries the result on all three systems. It also builds the release twice and fails if the two differ.
+A rehearsal runs everything but the real key and the publishing. It makes a root, a release key and a certificate inside the run, good for an hour, signs with those, and tries the result on every machine a release is tried on. It also builds the release twice and fails if the two differ, and with `windows` once more without it, and fails if any other file differs.
 
 - In this repository, every pull request rehearses both halves on the small program in `testdata/hello`.
 - In a repository that calls the workflow: run its release workflow by hand, on any branch, with `rehearsal` ticked.
@@ -279,7 +283,7 @@ A signature carries the release key's certificate, and the certificate ends afte
 1. Renew the certificate, as `KEYS.md` says, and merge it into the site's repository.
 2. In each repository, run the release workflow by hand **on the release's tag**, with `again` ticked, and approve it. For a program whose source is private, that is its release repository's workflow.
 
-The run takes the release as published. Its old signature must have been good on the day it was published, and its manifest must name this program and this tag. It then signs the same manifest under the new certificate, tries the release on all three systems, and only then replaces the signature. A program released since the renewal needs none of this.
+The run takes the release as published. Its old signature must have been good on the day it was published, and its manifest must name this program and this tag. It then signs the same manifest under the new certificate, tries the release on every machine again, and only then replaces the signature. A program released since the renewal needs none of this.
 
 ## Rerun a job GitHub found no runner for
 
@@ -308,6 +312,7 @@ jobs:
 `actions: write` lets it rerun, and `checks: read` lets it read why a job was cancelled. A release repository adds it when it is made.
 
 - **A rerun of a release does not ask for approval again:** the sign job has passed by the time the macOS try runs, so only the try and the publish run again.
+- **A rehearsal's rerun must come within the hour its certificate lasts.** Later, the try ends in "the manifest's signature is refused": run all of its jobs again, `gh run rerun RUN` without `--failed`. A real release is signed under the yearly certificate, so this does not touch it.
 - **A real failure in the same run is rerun with it.** That is accepted: if it is real, it fails again.
 - **The newest-run rule** is there because every CI here cancels an older run on its branch, so rerunning a run that a newer push has passed would cancel the newer one.
 - **A workflow on `workflow_run` runs from the default branch,** so `rerun.yml` takes effect once it is merged, not in its pull request.

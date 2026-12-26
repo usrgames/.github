@@ -15,8 +15,8 @@ concurrency:
 
 jobs:
   # The release workflow, both halves, on the small program in testdata/hello: built, signed with
-  # keys made for the run, and tried on three kinds of machine. Nothing is published and the real
-  # key is never asked for. See RELEASES.md.
+  # keys made for the run, and tried on each kind of machine, a Windows one included. Nothing is
+  # published and the real key is never asked for. See RELEASES.md.
   build:
     uses: ./.github/workflows/build.yml
     with:
@@ -27,6 +27,7 @@ jobs:
       media: media
       # One row, so a recording of a row is built, signed and tried as a program's is.
       rows: hi
+      windows: true
       rehearsal: true
 
   publish:
@@ -65,9 +66,9 @@ jobs:
 
   # The one name the rule on main asks for. A job that is skipped counts as passed there, so this
   # one always runs and says so itself if the rehearsal did not pass. It then reads that the
-  # rehearsed release holds the row's recording, tests the standard's check, standard/check.sh,
-  # on the fixtures in testdata/standard (see STANDARD.md), and tests the release scripts as a dry
-  # run (see RELEASES.md).
+  # rehearsed release holds the row's recording, that Windows stays a caller's choice, tests the
+  # standard's check, standard/check.sh, on the fixtures in testdata/standard (see STANDARD.md),
+  # and tests the release scripts as a dry run (see RELEASES.md).
   check:
     if: ${{ always() }}
     needs: [build, publish, retry]
@@ -96,6 +97,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The rehearsal's build made the release without its Windows archive as well, and held the
+      # rest to the same bytes. This is the other half: a release without one waits for no Windows machine.
+      - name: a release has a Windows archive, and a Windows machine to try it, only where asked
+        run: |
+          if [ "$(yq '.on.workflow_call.inputs.windows.default' .github/workflows/build.yml)" != false ]; then echo "windows is not off by default" >&2; exit 1; fi
+          machines=$(yq '.env.MACHINES' .github/workflows/publish.yml)
+          want() { # the manifest as this filter leaves it, then the machines that must try it
+            got=$(jq "$1" rehearsed/manifest.json | jq -c "$machines") || got=refused
+            if [ "$got" != "$2" ]; then echo "$1: wanted $2, got $got" >&2; exit 1; fi
+            echo "$1: $got"
+          }
+          want . '["ubuntu-latest","ubuntu-24.04-arm","macos-latest","windows-latest"]'
+          want 'del(.files[] | select(.os == "windows"))' '["ubuntu-latest","ubuntu-24.04-arm","macos-latest"]'
+          want '(.files[] | select(.os == "windows") | .arch) = "arm64"' refused
       - name: the standard's check and the release scripts are clean by shellcheck
         run: |
           command -v shellcheck > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends shellcheck; }
