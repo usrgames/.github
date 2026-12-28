@@ -267,6 +267,13 @@ jobs:
           fi
           main=$(gh api "repos/$TO/commits/main" --jq .sha)
           gh api -X POST "repos/$TO/git/refs" -f ref="refs/tags/$VERSION" -f sha="$main" > /dev/null
+          # GitHub can take a moment to show a tag it has just made, so ask as gh release create asks, for a minute at most.
+          for _ in $(seq 30); do
+            id=$(gh api graphql -f owner="${TO%/*}" -f name="${TO#*/}" -f tag="refs/tags/$VERSION" --jq '.data.repository.ref.id // empty' \
+              -f query='query($owner: String!, $name: String!, $tag: String!) { repository(owner: $owner, name: $name) { ref(qualifiedName: $tag) { id } } }') || id=
+            [ -z "$id" ] || break
+            sleep 2
+          done
           gh release create "$VERSION" dist/* --repo "$TO" --draft --verify-tag --title "$NAME $VERSION" \
             --notes "Handed over by $GITHUB_REPOSITORY, run $GITHUB_RUN_ID, and not signed yet."
           gh workflow run release.yml --repo "$TO" --ref "$VERSION"
